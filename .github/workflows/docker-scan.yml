@@ -1,0 +1,38 @@
+name: Docker image scan
+
+on:
+  push:
+    branches: ["master"]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Trivy
+        uses: aquasecurity/trivy-action@0.20.0
+        with:
+          scan-type: "image"
+          format: "table"
+          exit-code: "1"
+          severity: "HIGH,CRITICAL"
+
+      - name: Build Docker image
+        run: docker build -t my_app:latest .
+
+      - name: Scan Docker image with Trivy (SARIF output)
+        uses: aquasecurity/trivy-action@0.20.0
+        with:
+          image-ref: "my_app:latest"
+          format: "sarif"
+          output: "trivy_results.sarif"
+          exit-code: "1"
+          severity: "HIGH,CRITICAL"
+
+      - name: Upload SARIF report to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy_results.sarif
