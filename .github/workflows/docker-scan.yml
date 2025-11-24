@@ -3,6 +3,7 @@ name: Docker image scan
 on:
   push:
     branches: ["master"]
+  pull_request:
 
 jobs:
   scan:
@@ -12,18 +13,10 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Install Trivy
-        uses: aquasecurity/trivy-action@0.20.0
-        with:
-          scan-type: "image"
-          format: "table"
-          exit-code: "1"
-          severity: "HIGH,CRITICAL"
-
       - name: Build Docker image
         run: docker build -t my_app:latest .
 
-      - name: Scan Docker image with Trivy (SARIF output)
+      - name: Scan Docker image with Trivy
         uses: aquasecurity/trivy-action@0.20.0
         with:
           image-ref: "my_app:latest"
